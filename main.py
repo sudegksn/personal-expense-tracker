@@ -1,4 +1,7 @@
 
+
+expenses = []
+
 while True:
     print("\n===== EXPENSE TRACKER =====")
     print("1 - Add Expense")
@@ -10,13 +13,27 @@ while True:
     choice = input("Please enter your choice: ")
 
     if choice == "1":
-        print("Adding an expense is coming soon!")
+        date = input("Enter expense date (YYYY-MM-DD): ")
+        amount = float(input("Enter expense amount: "))
+        category = input("Enter expense category: ")
+        description = input("Enter expense description: ")
+
+        expense = {
+            "date": date,
+            "amount": amount,
+            "category": category,
+            "description": description
+        }
+
+        expenses.append(expense)
+
+        print("Expense added successfully!")
 
     elif choice == "2":
         print("Listing expenses is coming soon!")
 
     elif choice == "3":
-        print("Deleting an expense is coming soon!")
+        print("Deleting expenses is coming soon!")
 
     elif choice == "4":
         print("Monthly summary is coming soon!")
