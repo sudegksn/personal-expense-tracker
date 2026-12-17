@@ -1,4 +1,5 @@
 
+from datetime import datetime
 
 expenses = []
 
@@ -13,10 +14,42 @@ while True:
     choice = input("Please enter your choice: ")
 
     if choice == "1":
-        date = input("Enter expense date (YYYY-MM-DD): ")
-        amount = float(input("Enter expense amount: "))
-        category = input("Enter expense category: ")
-        description = input("Enter expense description: ")
+
+        while True:
+            date = input("Enter expense date (YYYY-MM-DD): ").strip()
+
+            try:
+                date_check = datetime.strptime(date, "%Y-%m-%d")
+
+                if date_check.strftime("%Y-%m-%d") == date:
+                    break
+                else:
+                    print("Please enter the date in YYYY-MM-DD format.")
+
+            except ValueError:
+                print("Invalid date! Please try again.")
+
+        while True:
+            try:
+                amount = float(input("Enter expense amount: "))
+
+                if amount <= 0:
+                    print("The amount must be greater than zero!")
+                else:
+                    break
+
+            except ValueError:
+                print("Please enter a valid number.")
+
+        while True:
+            category = input("Enter expense category: ").strip()
+
+            if category == "":
+                print("Category cannot be empty!")
+            else:
+                break
+
+        description = input("Enter expense description: ").strip()
 
         expense = {
             "date": date,
