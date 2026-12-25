@@ -3,8 +3,10 @@
 # The user enters a date, an amount, a category and a description.
 
 from datetime import datetime  # I use this to check the dates.
+from storage import load_expenses, save_expenses
 
-expenses = []  # I created an empty list to store expenses.
+# I load the saved expenses from the JSON file.
+expenses = load_expenses()
 
 while True:  # This keeps the menu running until the user exits.
     print("\n===== EXPENSE TRACKER =====")  # I print the program title.
@@ -62,6 +64,9 @@ while True:  # This keeps the menu running until the user exits.
         }
 
         expenses.append(expense)  # I add the new expense to the list.
+        # I save the updated expense list to the JSON file.
+        save_expenses(expenses)
+        
 
         print("Expense added successfully!")  # I show a success message.
 
@@ -80,3 +85,5 @@ while True:  # This keeps the menu running until the user exits.
 
     else:  # If the user enters an option that is not in the menu, this part runs.
         print("Invalid choice!")
+
+   
