@@ -99,7 +99,7 @@ while True:  # This keeps the menu running until the user exits.
 
 
     
-        elif choice == "3":
+    elif choice == "3":
         # I check if there are any expenses to delete.
         if not expenses:
             print("There are no expenses to delete.")
