@@ -27,17 +27,41 @@ def show_expenses(expenses):
             f"{expense['description']}"
         )
 
+
+# This function filters expenses by category.
+def filter_by_category(expenses, category):
+    """Return expenses that match the selected category."""
+
+    # I create a new list with matching categories.
+    return [
+        expense for expense in expenses
+        if expense["category"].strip().lower() == category.strip().lower()
+    ]
+
+
+# This function filters expenses by month.
+def filter_by_month(expenses, month):
+    """Return expenses that match the selected month."""
+
+    # I compare the first seven characters of each expense date with the month.
+    return [
+        expense for expense in expenses
+        if expense["date"][:7] == month
+    ]
+
+
 # I load the saved expenses from the JSON file.
 expenses = load_expenses()
 
 while True:  # This keeps the menu running until the user exits.
     print("\n===== EXPENSE TRACKER =====")  # I print the program title.
-    print("1 - Add Expense")  # Option to add a new expense.
-    print("2 - List Expenses")  # Option to see all expenses.
-    print("3 - Delete Expense")  # Option to delete an expense.
-    print("4 - Monthly Summary")  # Option to see the monthly summary.
-    print("5 - Exit")  # Option to exit the program.
-
+    print("1 - Add Expense")
+    print("2 - List Expenses")
+    print("3 - Delete Expense")
+    print("4 - Monthly Summary")
+    print("5 - Filter Expenses")
+    print("6 - Exit")
+  
     choice = input("Please enter your choice: ")  # I ask the user to choose an option.
 
     if choice == "1":  # If the user chooses 1, the add expense section starts.
@@ -134,9 +158,50 @@ while True:  # This keeps the menu running until the user exits.
     elif choice == "4":  # If the user chooses 4, this part runs.
         print("Monthly summary is coming soon!")
 
-    elif choice == "5":  # If the user chooses 5, the program exits.
-        print("Exiting the program...")
-        break  # I stop the main loop.
+    
+    elif choice == "5":
+        # I ask the user how they want to filter expenses.
+        print("1 - By category")
+        print("2 - By month")
+
+        filter_choice = input("Please enter your choice: ").strip()
+
+        if filter_choice == "1":
+            # I ask for a category and filter the expenses.
+            category = input("Enter category: ").strip()
+            filtered_expenses = filter_by_category(expenses, category)
+
+            # I show the filtered expenses.
+            show_expenses(filtered_expenses)
+
+        elif filter_choice == "2":
+            # I ask for a month in YYYY-MM format.
+            month = input("Enter month (YYYY-MM): ").strip()
+
+            try:
+                # I check if the month has the correct format.
+                month_check = datetime.strptime(month, "%Y-%m")
+
+                if month_check.strftime("%Y-%m") == month:
+                    # I filter expenses by the selected month.
+                    filtered_expenses = filter_by_month(expenses, month)
+
+                    # I show the filtered expenses.
+                    show_expenses(filtered_expenses)
+                else:
+                    print("Invalid month format.")
+
+            except ValueError:
+                # I show an error if the month format is incorrect.
+                print("Invalid month format. Please use YYYY-MM.")
+
+        else:
+            # I show an error for an invalid filter choice.
+            print("Invalid choice!")
+    elif choice == "6":
+        print("Goodbye!")
+        break 
+
 
     else:  # If the user enters an option that is not in the menu, this part runs.
         print("Invalid choice!")
