@@ -4,6 +4,28 @@
 
 from datetime import datetime  # I use this to check the dates.
 from storage import load_expenses, save_expenses
+# This function shows all expenses in a numbered list.
+def show_expenses(expenses):
+    """Show all saved expenses."""
+
+    # I check if the expense list is empty.
+    if not expenses:
+        print("No expenses found.")
+        return
+
+    # I print the table headings.
+    print("\nNo.  Date          Amount  Category        Description")
+    print("-" * 75)
+
+    # I show each expense with a number starting from 1.
+    for number, expense in enumerate(expenses, start=1):
+        print(
+            f"{number:<4}"
+            f"{expense['date']:<14}"
+            f"{expense['amount']:>8.2f}  "
+            f"{expense['category']:<15}"
+            f"{expense['description']}"
+        )
 
 # I load the saved expenses from the JSON file.
 expenses = load_expenses()
@@ -70,11 +92,44 @@ while True:  # This keeps the menu running until the user exits.
 
         print("Expense added successfully!")  # I show a success message.
 
-    elif choice == "2":  # If the user chooses 2, this part runs.
-        print("Listing expenses is coming soon!")
+    
+    elif choice == "2":
+        # I show all saved expenses.
+        show_expenses(expenses)
 
-    elif choice == "3":  # If the user chooses 3, this part runs.
-        print("Deleting expenses is coming soon!")
+
+    
+        elif choice == "3":
+        # I check if there are any expenses to delete.
+        if not expenses:
+            print("There are no expenses to delete.")
+        else:
+            # I show the expenses before deleting one.
+            show_expenses(expenses)
+
+            try:
+                # I ask the user which expense they want to delete.
+                expense_number = int(input("Enter the expense number to delete: "))
+
+                # I check if the entered number is valid.
+                if 1 <= expense_number <= len(expenses):
+
+                    # I delete the selected expense from the list.
+                    expenses.pop(expense_number - 1)
+
+                    # I save the updated list to the JSON file.
+                    save_expenses(expenses)
+
+                    print("Expense deleted successfully.")
+
+                else:
+                    # I show an error message for an invalid number.
+                    print("Invalid number.")
+
+            except ValueError:
+                # I show an error message if the user does not enter a number.
+                print("Please enter a number.")
+
 
     elif choice == "4":  # If the user chooses 4, this part runs.
         print("Monthly summary is coming soon!")
