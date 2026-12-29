@@ -49,6 +49,64 @@ def filter_by_month(expenses, month):
         if expense["date"][:7] == month
     ]
 
+# This function calculates the total amount for each category.
+def get_category_totals(expenses):
+    """Return the total amount for each category."""
+
+    # I create an empty dictionary to store category totals.
+    totals = {}
+
+    # I calculate the total amount for each category.
+    for expense in expenses:
+        category = expense["category"].strip().capitalize()
+        amount = expense["amount"]
+
+        totals[category] = totals.get(category, 0) + amount
+
+    # I return the category totals.
+    return totals
+
+# This function shows the monthly expense summary.
+def show_summary(expenses, month):
+    """Show the total expenses and category details for a month."""
+
+    # I get the expenses for the selected month.
+    monthly_expenses = filter_by_month(expenses, month)
+
+    # I check if there are no expenses for this month.
+    if not monthly_expenses:
+        print("No expenses found for this month.")
+        return
+
+    # I calculate the total amount and number of expenses.
+    total = sum(expense["amount"] for expense in monthly_expenses)
+    expense_count = len(monthly_expenses)
+
+    print(f"\n===== SUMMARY FOR {month} =====")
+    print(f"Total: {total:.2f}")
+    print(f"Number of expenses: {expense_count}")
+
+    # I get the total amount for each category.
+    totals = get_category_totals(monthly_expenses)
+
+    print("\nBy category:")
+
+    # I calculate and show the percentage of each category.
+    for category, category_total in totals.items():
+        percentage = (category_total / total) * 100
+        print(f"{category:<18}{category_total:>8.2f}   {percentage:>5.1f}%")
+
+    # I find the expense with the highest amount.
+    highest_expense = monthly_expenses[0]
+    for expense in monthly_expenses:
+        if expense["amount"] > highest_expense["amount"]:
+            highest_expense = expense
+    print(
+        f"\nHighest expense: {highest_expense['amount']:.2f} - "
+        f"{highest_expense['category']} ({highest_expense['description']})"
+    )
+
+
 
 # I load the saved expenses from the JSON file.
 expenses = load_expenses()
@@ -155,8 +213,27 @@ while True:  # This keeps the menu running until the user exits.
                 print("Please enter a number.")
 
 
-    elif choice == "4":  # If the user chooses 4, this part runs.
-        print("Monthly summary is coming soon!")
+     
+    elif choice == "4":
+        # I ask the user to enter a month.
+        month = input("Enter month (YYYY-MM): ").strip()
+
+        try:
+            # I check if the month has the correct format.
+            month_check = datetime.strptime(month, "%Y-%m")
+
+            if month_check.strftime("%Y-%m") == month:
+                # I show the summary for the selected month.
+                show_summary(expenses, month)
+            else:
+                print("Invalid month format. Please use YYYY-MM.")
+
+        except ValueError:
+            # I show an error if the month format is incorrect.
+            print("Invalid month format. Please use YYYY-MM.")
+
+        
+
 
     
     elif choice == "5":
