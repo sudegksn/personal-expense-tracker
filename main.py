@@ -4,6 +4,7 @@
 
 from datetime import datetime  # I use this to check the dates.
 from storage import load_expenses, save_expenses
+from charts import show_category_chart, show_monthly_chart
 # This function shows all expenses in a numbered list.
 def show_expenses(expenses):
     """Show all saved expenses."""
@@ -107,6 +108,25 @@ def show_summary(expenses, month):
     )
 
 
+# This function calculates the total amount for each month.
+def get_monthly_totals(expenses):
+    """Return the total amount of expenses for each month."""
+
+    # I create an empty dictionary to store monthly totals.
+    totals = {}
+
+    # I calculate the total amount for each month.
+    for expense in expenses:
+        month = expense["date"][:7]
+        amount = expense["amount"]
+
+        totals[month] = totals.get(month, 0) + amount
+
+    # I return the monthly totals.
+    return totals
+
+
+
 
 # I load the saved expenses from the JSON file.
 expenses = load_expenses()
@@ -118,7 +138,8 @@ while True:  # This keeps the menu running until the user exits.
     print("3 - Delete Expense")
     print("4 - Monthly Summary")
     print("5 - Filter Expenses")
-    print("6 - Exit")
+    print("6 - Show Charts")
+    print("7 - Exit")
   
     choice = input("Please enter your choice: ")  # I ask the user to choose an option.
 
@@ -275,12 +296,66 @@ while True:  # This keeps the menu running until the user exits.
         else:
             # I show an error for an invalid filter choice.
             print("Invalid choice!")
+    
     elif choice == "6":
+        # I check if there are any expenses to show in charts.
+        if not expenses:
+            print("No expenses available for charts.")
+
+        else:
+            # I show the chart menu.
+            print("1 - Category chart")
+            print("2 - Monthly chart")
+
+            chart_choice = input("Please enter your choice: ").strip()
+
+            if chart_choice == "1":
+                # I ask the user to enter a month.
+                month = input("Enter month (YYYY-MM): ").strip()
+
+                try:
+                    # I check if the month format is correct.
+                    month_check = datetime.strptime(month, "%Y-%m")
+
+                    if month_check.strftime("%Y-%m") == month:
+                        # I get expenses for the selected month.
+                        monthly_expenses = filter_by_month(expenses, month)
+
+                        if not monthly_expenses:
+                            print("No expenses found for this month.")
+                        else:
+                            # I calculate category totals for the selected month.
+                            category_totals = get_category_totals(monthly_expenses)
+
+                            # I show the category pie chart.
+                            show_category_chart(category_totals, month)
+
+                    else:
+                        print("Invalid month format. Please use YYYY-MM.")
+
+                except ValueError:
+                    # I show an error for an invalid month.
+                    print("Invalid month format. Please use YYYY-MM.")
+
+            elif chart_choice == "2":
+                # I calculate the total expenses for each month.
+                monthly_totals = get_monthly_totals(expenses)
+
+                # I show the monthly bar chart.
+                show_monthly_chart(monthly_totals)
+
+            else:
+                # I show an error for an invalid chart choice.
+                print("Invalid choice!")
+
+
+
+    elif choice == "7":
+        # I close the program.
         print("Goodbye!")
-        break 
+        break
 
-
-    else:  # If the user enters an option that is not in the menu, this part runs.
+    else:
         print("Invalid choice!")
 
    
